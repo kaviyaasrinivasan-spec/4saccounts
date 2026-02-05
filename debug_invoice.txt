@@ -1,0 +1,64 @@
+CTL LOGISTICS (INDIA) PRIVATE LIMITED
+Navins Wss Towers, 10th Floor, No. 107 and 108,Harris Road and Langs Garden Rd,Pudupet, EgmoreChennai - 600 002, Tamil Nadu, India
+TEL :+91 44 69272000 / 69272018 CIN No. : U61200MH2017PTC303290
+PROFORMA INVOICE
+GSTIN 33AAHCC3594R1Z0
+Invoice No. PROFORMA Invoice Date 30/01/2026
+Bill To 4S LOGISTIC SOLUTIONS PRIVATE LIMITED Shipper Name SHENZHEN XIN RUI LI ELECTRONIC
+Mezzenine Floor, No.58/39, Wavoo Mansion Annex, MACHINERY AND EQUIPMENT CO
+Rajaji Salai, LTD
+Chennai, Chennai, Tamil Nadu, 600001
+GSTIN/Unique ID 33AAACZ3050A1Z0 Place of Supply Tamil Nadu
+State Name/Code Tamil Nadu/33
+JOB No. CTLCHESI012606958 Consignee Name FOXCONN HON HAI TECHNOLOGY
+INDIA MEGA DEVELOPMENT PVT LTD
+PLOT NO 133 DEVANAHALLI
+GENERAL INDUSTRIAL AREA
+KUNDANA AND KASABA
+DODDABALLAPURA DEVANAHALLI
+BANGALORE RURAL KARNATAKA
+562110 INDIA
+HBL No. SZCNN25173454 FBL NO.
+POL SHENZHEN POD CHENNAI
+FPD CHENNAI Cargo Type LCL
+Vessel / Voyage INTERASIA HORIZON / 052 Ex. Rate 92.77
+Total Weight 1323.000 (KGS) Total Measure 11.983 (CBM)
+MBL No. 030F558419 09/01/2026 IGM No. 1172729 07/01/2026
+Container No. WHLU5833021/40GP Destuffing Pt. ENNORE CARGO CONTAINER
+TERMINAL 24/01/2026
+E.T.A (FPD) 19/01/2026 Line No./ Item no. 581 / 5
+Charges SAC Qty Unit Curr Ex.Rate Rate AMOUNT CGST SGST IGST TOTAL
+AMOUNT
+CARGO HANDLING 996711 11.983 MAX WT OR CBM INR 1.0 998.0 11959.00 1076.31 1076.31 - 14111.62
+CHARGES (9.00%) (9.00%)
+DOCUMENTATION 996713 1.0 FLAT INR 1.0 4725.0 4725.00 425.25 425.25 - 5575.50
+CHARGES (9.00%) (9.00%)
+SERVICE FEES 996711 1.0 FLAT INR 1.0 7875.0 7875.00 708.75 708.75 - 9292.50
+(9.00%) (9.00%)
+24559.0 2210.0 2210.0 0.0 28979.0
+TOTAL Amt. (INR) : 28979.0
+Amount In Words : Rs. Twenty Eight Thousand Nine Hundred Seventy Nine and Ps. Only
+C.H.A. :
+Remarks :
+ANY DISCREPANCIES IN THE PROFORMA INVOICE SHOULD BE BROUGHT TO OUR NOTICE WITHIN 7 DAYS FROM THE DATE OF VESSEL
+INWARD, IN THE ABSENCE OF ANY WRITTEN COMMUNICATION THE SAID INVOICE WOULD BE CONSIDERED AS CORRECT AND FINAL.
+Supply Meant For Export/Supply to SEZ unit or SEZ Developer for Authorised operations under Letter of Undertaking Without Payment Of Integrated Goods and Service Tax ( IGST ),
+LUT No: AD3303251943824 Dated: 28/03/2025
+Bank Details:
+Name : CTL LOGISTICS (INDIA) PRIVATE LIMITED
+Bank Name : DBS BANK INDIA LIMITED
+Add : VASHI
+NAVI MUMBAI
+400703
+A/C No. : 8868210000013235 IFSC Code: DBSS0IN0868
+PAN NO : AAHCC3594R
+PREPARED BY :
+(docsimp5_che)
+This is a computer generated invoice requiring no signature.
+Terms & Conditions:-
+1) Payment will be accepted by way of A/c payee Demand draft/Pay Order/NEFT/RTGS only. No Cash payment will be accepted.
+2) The payments to be made in favour of CTL LOGISTICS (INDIA) PRIVATE LIMITED
+3) Interest would be charged @24% P.A on delayed payment.
+4) Any dispute subject to NAVI MUMBAI Jurisdiction only.
+5) As per Company Policy, Cheque Bounce Charges @ Rs. 2500/per transaction along with GST will be applicable and Management reserves the right to withdraw the credit facility in case of
+Cheque Bounce.

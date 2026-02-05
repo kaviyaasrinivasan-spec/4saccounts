@@ -1,0 +1,89 @@
+
+--- Analyzing Layout: uploads\docket front page_2545.pdf ---
+Text                                               | X          | Y         
+--------------------------------------------------------------------------------
+21/01                                              | 0.153      | 0.653     
+تقديم                                              | 0.073      | 0.312     
+W/H                                                | 0.148      | 0.155     
+45                                                 | 0.308      | 0.124     
+JUSPA - BLR                                        | 0.605      | 0.046     
+SEA IMPORT DOCKET                                  | 0.541      | 0.086     
+4S Logisticsolutions Pvt. Ltd.                     | 0.309      | 0.152     
+RMS GROUP-FCA                                      | 0.272      | 0.178     
+2545                                               | 0.370      | 0.204     
+AEO_
+FTWZ                                          | 0.515      | 0.140     
+Outcalfors                                         | 0.498      | 0.150     
+FCL/LCL/B.B                                        | 0.534      | 0.182     
+No.58/39, Mezzanine Floor,                         | 0.696      | 0.107     
+Wavoo Mansion (Annexe}, Rajaji Salai,
+Chennai      | 0.737      | 0.138     
+HOME CONSUMPTION                                   | 0.747      | 0.171     
+BOND                                               | 0.696      | 0.185     
+EX-BOND                                            | 0.706      | 0.201     
+DEEC                                               | 0.695      | 0.216     
+JOB No.: 4S/IMP/                                   | 0.276      | 0.232     
+/20                                                | 0.395      | 0.233     
+EPCG                                               | 0.694      | 0.231     
+100% EOU                                           | 0.708      | 0.246     
+SEZ                                                | 0.688      | 0.262     
+Name of the Importer                               | 0.281      | 0.283     
+Documents Received on                              | 0.291      | 0.310     
+HAWB BL No.                                        | 0.254      | 0.337     
+MAWB BL No.                                        | 0.252      | 0.364     
+Vessel Name                                        | 0.247      | 0.392     
+Inward Date / IGM Date                             | 0.282      | 0.419     
+No. of Cartons / Pallet/Drum                       | 0.302      | 0.446     
+No. of Container 20" & 40"                         | 0.294      | 0.472     
+Weight                                             | 0.222      | 0.500     
+Chargeable Weight                                  | 0.265      | 0.527     
+Bill of Entry No.                                  | 0.252      | 0.553     
+Date                                               | 0.209      | 0.579     
+Ass. Value                                         | 0.230      | 0.607     
+Duty                                               | 0.207      | 0.635     
+Consol/Liner Delivery Order Charges:               | 0.327      | 0.663     
+Name of the CFS/Charges                            | 0.286      | 0.689     
+Cleared on                                         | 0.226      | 0.715     
+Transporter Name                                   | 0.253      | 0.743     
+Docket Closed on                                   | 0.250      | 0.770     
+Billed on                                          | 0.217      | 0.798     
+Bill No.                                           | 0.209      | 0.825     
+Remarks                                            | 0.215      | 0.852     
+Foxconn hon hai tech                               | 0.667      | 0.285     
+0256501734                                         | 0.633      | 0.369     
+WAN HAI522                                         | 0.626      | 0.397     
+12PK                                               | 0.554      | 0.450     
+1                                                  | 0.763      | 0.452     
+18 PKG/4928,5kms
+WHSU 5985781/1x40                 | 0.677      | 0.462     
+4928.5ks                                           | 0.625      | 0.504     
+7037194                                            | 0.599      | 0.561     
+21/01/26                                           | 0.642      | 0.591     
+16338571-                                          | 0.712      | 0.614     
+612207/                                            | 0.700      | 0.646     
+DDD/COTL                                           | 0.672      | 0.701     
+P                                                  | 0.900      | 0.599     
+вое                                                | 0.908      | 0.683     
+28/01                                              | 0.946      | 0.701     
+23/01/                                             | 0.044      | 0.637     
+FEEDBACK STATUS                                    | 0.204      | 0.117     
+ADVANCE DETAILS                                    | 0.195      | 0.468     
+Container No.                                      | 0.244      | 0.143     
+Empty Received Date                                | 0.468      | 0.142     
+Handover to Liner Date                             | 0.695      | 0.140     
+Sl.No. Remarks                                     | 0.179      | 0.572     
+12 Do                                              | 0.168      | 0.608     
+அம.                                                | 0.170      | 0.660     
+Cuan Hai                                           | 0.339      | 0.610     
+Cheque Favour                                      | 0.358      | 0.573     
+Amount                                             | 0.510      | 0.573     
+Cheque No. Cheque Dt.                              | 0.649      | 0.573     
+Paid by                                            | 0.767      | 0.572     
+19992
+999                                          | 0.504      | 0.607     
+Cuan Jame
+dar                                      | 0.341      | 0.663     
+440k                                               | 0.500      | 0.663     
+43                                                 | 0.772      | 0.611     
+tes                                                | 0.760      | 0.661     
+23/011                                             | 0.929      | 0.629     

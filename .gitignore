@@ -1,0 +1,13 @@
+venv/
+__pycache__/
+*.pyc
+.env
+uploads/
+*.pdf
+*.xlsx
+*.xls
+.vscode/
+.idea/
+.DS_Store
+*.json
+!credentials.json

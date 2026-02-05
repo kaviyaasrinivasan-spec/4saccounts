@@ -1,0 +1,4 @@
+Database 'accounts' -> mail_jobs has 14 rows.
+Database 'mydb' -> mail_jobs has 6 rows.
+Database 'postgres' -> mail_jobs has 0 rows.
+Database 'UAT' -> Error: connection to server at "103.14.121.15", port 5432 failed: FATAL:  database "UAT" does not exist

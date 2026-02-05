@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4S Logistics | Document Monitoring</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 12px;
+            width: 80%;
+            max-width: 900px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #707eae;
+        }
+
+        .status-badge {
+            cursor: pointer;
+        }
+
+        .calc-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .calc-table th,
+        .calc-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .customer-section {
+            display: none;
+        }
+
+        .active-section {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="brand">
+            <span>4S Accounts</span>
+        </div>
+        <div class="nav-item active" id="nav-dash" onclick="switchSection('dashboard')"><span class="icon">📊</span>
+            Dashboard</div>
+        <div class="nav-item" id="nav-cust" onclick="switchSection('customers')"><span class="icon">📁</span> Customers
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-wrapper">
+        <div class="navbar">
+            <div style="font-weight: 700; color: #707eae;">4S Logistics | Accounts Division</div>
+        </div>
+
+        <div class="content-container">
+            <!-- DASHBOARD SECTION -->
+            <div id="dashboard-section" class="active-section">
+                <div class="dashboard-card">
+                    <h2 class="page-title">Accounts Processing Pipeline</h2>
+
+                    <!-- FILTERS -->
+                    <div class="filter-grid">
+                        <div class="filter-item">
+                            <label>Quick History</label>
+                            <select>
+                                <option>Recent Mails</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>From Date</label>
+                            <input type="text" value="03-02-2026">
+                        </div>
+                        <div class="filter-item">
+                            <label>Client</label>
+                            <select id="client-filter">
+                                <option value="ALL">All Clients</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div
+                        style="margin-bottom: 1.5rem; font-size: 0.9rem; color: var(--text-muted); display: flex; align-items: center; gap: 10px;">
+                        <span style="color: #05cd99; font-size: 1.2rem;">⚡</span> Total Synchronized: <span
+                            id="doc-count" style="color: var(--text-dark); font-weight: 700;">0</span> Document(s)
+                    </div>
+
+                    <!-- MAIN TABLE -->
+                    <table class="table-responsive">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Customer Name</th>
+                                <th>Invoice Ref</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="job-table-body">
+                            <!-- Loaded via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- CUSTOMERS SECTION -->
+            <div id="customers-section" class="customer-section">
+                <div class="dashboard-card">
+                    <h2 class="page-title">Certificate Management</h2>
+                    <form id="cert-form" onsubmit="uploadCert(event)"
+                        style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 30px;">
+                        <input type="text" name="customer_name" placeholder="Customer Name" required
+                            style="padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                        <input type="date" name="expiry_date" required
+                            style="padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                        <input type="file" name="certificate_file" required style="padding: 10px;">
+                        <button type="submit"
+                            style="grid-column: span 3; background: #4318ff; color: white; padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: 700;">Add
+                            Certificate</button>
+                    </form>
+
+                    <h3>Active Certificates</h3>
+                    <table class="table-responsive">
+                        <thead>
+                            <tr>
+                                <th>Customer Name</th>
+                                <th>Expiry Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cert-table-body">
+                            <!-- Loaded via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CALCULATION MODAL -->
+    <div id="calcModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 id="modal-title">Calculation Details</h2>
+            <div id="modal-body">
+                <table class="calc-table">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Excel Amt</th>
+                            <th>Approval Status</th>
+                            <th>Invoice Amt</th>
+                            <th>Calculation</th>
+                            <th>Exemption</th>
+                            <th>Match</th>
+                            <th>Cert Status</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modal-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allJobs = [];
+
+        function switchSection(section) {
+            document.getElementById('dashboard-section').style.display = section === 'dashboard' ? 'block' : 'none';
+            document.getElementById('customers-section').style.display = section === 'customers' ? 'block' : 'none';
+
+            document.getElementById('nav-dash').classList.toggle('active', section === 'dashboard');
+            document.getElementById('nav-cust').classList.toggle('active', section === 'customers');
+
+            if (section === 'customers') fetchCerts();
+        }
+
+        async function fetchJobs() {
+            try {
+                const response = await fetch('/api/jobs');
+                allJobs = await response.json();
+                renderJobs(allJobs);
+            } catch (error) { console.error("Jobs error:", error); }
+        }
+
+        function renderJobs(jobs) {
+            document.getElementById('doc-count').innerText = jobs.length;
+            const tbody = document.getElementById('job-table-body');
+            tbody.innerHTML = '';
+
+            jobs.forEach((job, index) => {
+                let statusClass = 'status-pending';
+                let statusText = 'Pending';
+
+                if (job.status === 'APPROVED') {
+                    statusClass = 'status-completed';
+                    statusText = 'Approved';
+                } else if (job.status === 'NOT APPROVED' || job.status === 'REJECTED') {
+                    statusClass = 'status-rejected';
+                    statusText = 'Not Approved';
+                } else if (job.status === 'PROCESSING') {
+                    statusClass = 'status-processing';
+                    statusText = 'Processing...';
+                }
+
+                const row = `
+                    <tr class="table-row">
+                        <td>${index + 1}</td>
+                        <td style="font-weight: 700;">${job.customer_name}</td>
+                        <td><a href="#" class="view-link" style="color: #4318ff;">${job.invoice_no || '...'}</a></td>
+                        <td style="color: #707eae;">${job.date}</td>
+                        <td><span class="status-badge ${statusClass}" onclick="showDetails(${index})">${statusText}</span></td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        async function fetchCerts() {
+            const res = await fetch('/get_certificates');
+            const certs = await res.json();
+            const tbody = document.getElementById('cert-table-body');
+            tbody.innerHTML = '';
+            for (let name in certs) {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${name}</td>
+                        <td>${certs[name].expiry_date}</td>
+                        <td>
+                            <span style="color:green; margin-right: 15px;">Active</span>
+                            <button onclick="deleteCert('${name}')" style="background:#ff4d4d; color:white; border:none; border-radius:4px; padding:4px 8px; cursor:pointer; font-size:11px;">Delete</button>
+                        </td>
+                    </tr>`;
+            }
+        }
+
+        async function deleteCert(name) {
+            if (!confirm(`Are you sure you want to delete certificate for ${name}?`)) return;
+            const res = await fetch('/delete_certificate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: name })
+            });
+            if (res.ok) fetchCerts();
+        }
+
+        async function uploadCert(e) {
+            e.preventDefault();
+            const formData = new FormData(document.getElementById('cert-form'));
+            await fetch('/upload_certificate', { method: 'POST', body: formData });
+            alert("Certificate Added!");
+            fetchCerts();
+        }
+
+        function showDetails(index) {
+            const job = allJobs[index];
+            if (!job.results) return alert("Still processing or no results available...");
+
+            // Parse result data (stored as JSONB containing {"details": "[...]"})
+            const jobData = typeof job.results === 'string' ? JSON.parse(job.results) : job.results;
+            const resArr = typeof jobData.details === 'string' ? JSON.parse(jobData.details) : jobData.details;
+
+            const tbody = document.getElementById('modal-table-body');
+            tbody.innerHTML = '';
+
+            if (!resArr || !Array.isArray(resArr)) return alert("Format error in results.");
+
+            // Check if any row has approval_status_amount (2% TDS case)
+            const hasApprovalStatus = resArr.some(r => r.approval_status_amount !== null && r.approval_status_amount !== undefined);
+
+            // Update table header
+            const thead = document.querySelector('#calcModal thead tr');
+            if (hasApprovalStatus) {
+                thead.innerHTML = `
+                    <th>Customer</th>
+                    <th>Excel Amt</th>
+                    <th>Approval Status</th>
+                    <th>Invoice Amt</th>
+                    <th>Calculation</th>
+                    <th>Exemption</th>
+                    <th>Match</th>
+                    <th>Cert Status</th>
+                    <th>Status</th>
+                `;
+            } else {
+                thead.innerHTML = `
+                    <th>Customer</th>
+                    <th>Excel Amt</th>
+                    <th>Invoice Amt</th>
+                    <th>Calculation</th>
+                    <th>Exemption</th>
+                    <th>Match</th>
+                    <th>Cert Status</th>
+                    <th>Status</th>
+                `;
+            }
+
+            resArr.forEach(r => {
+                const approvalCell = hasApprovalStatus ? `<td>${r.approval_status_amount || 'N/A'}</td>` : '';
+                tbody.innerHTML += `
+                    <tr>
+                        <td style="font-size:12px">${r.customer}</td>
+                        <td>${r.excel_amount}</td>
+                        ${approvalCell}
+                        <td>${r.invoice_amount}</td>
+                        <td style="font-size:11px; color:#707eae;">${r.calculation || 'N/A'}</td>
+                        <td><small>${r.exemption}</small></td>
+                        <td>${r.invoice_match ? '✅' : '❌'}</td>
+                        <td><small>${r.cert_status}: ${r.cert_msg}</small></td>
+                        <td><span class="status-badge ${r.status === 'APPROVED' ? 'status-completed' : 'status-rejected'}">${r.status}</span></td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('calcModal').style.display = 'block';
+        }
+
+        function closeModal() { document.getElementById('calcModal').style.display = 'none'; }
+        window.onclick = e => { if (e.target.id === 'calcModal') closeModal(); }
+
+        setInterval(fetchJobs, 10000);
+        fetchJobs();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4S Accounts | Professional Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9', // Sky Blue
+                            600: '#0284c7',
+                            800: '#075985',
+                            900: '#0c4a6e', // Deep Navy
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+        }
+
+        .glass-modal {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- ICONS (Inline SVGs) ---
+        const Icons = {
+            Dashboard: () => <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>,
+            Customers: () => <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>,
+            Upload: () => <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>,
+            Check: () => <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>,
+            X: () => <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>,
+            Trash: () => <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>,
+            Bolt: () => <svg className="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" /></svg>
+        };
+
+        // --- COMPONENTS ---
+
+        const StatusBadge = ({ status, onClick }) => {
+            let colors = "bg-gray-100 text-gray-600";
+            let icon = null;
+            let displayStatus = status;
+
+            if (status === 'APPROVED') {
+                colors = "bg-green-100 text-green-700 ring-1 ring-green-600/20";
+                icon = <Icons.Check />;
+            } else if (status === 'NOT APPROVED' || status === 'REJECTED') {
+                colors = "bg-red-50 text-red-700 ring-1 ring-red-600/10";
+                displayStatus = 'NOT APPROVED';
+                icon = <Icons.X />;
+            } else if (status === 'PROCESSING') {
+                colors = "bg-blue-50 text-blue-700 ring-1 ring-blue-600/10 animate-pulse";
+            }
+
+            return (
+                <span onClick={onClick} className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider cursor-pointer transition hover:opacity-80 ${colors}`}>
+                    {icon} {displayStatus}
+                </span>
+            );
+        };
+
+        const Modal = ({ job, onClose, onUpdateStatus }) => {
+            if (!job || !job.results) return null;
+
+            // Parse Logic (keeping existing robust parsing)
+            let resArr = [];
+            try {
+                const jobData = typeof job.results === 'string' ? JSON.parse(job.results) : job.results;
+                resArr = typeof jobData.details === 'string' ? JSON.parse(jobData.details) : jobData.details;
+            } catch (e) {
+                console.error("Parse Error", e);
+                return null;
+            }
+
+            // Check for Approval Status column requirement (2% TDS Case)
+            const hasApprovalStatus = resArr.some(r => r.approval_status_amount !== null && r.approval_status_amount !== undefined);
+
+            return (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-sm transition-opacity" onClick={onClose}>
+                    <div className="glass-modal w-full max-w-7xl rounded-2xl overflow-hidden slide-in" onClick={e => e.stopPropagation()}>
+                        <div className="flex justify-between items-center p-6 border-b border-gray-100">
+                            <div>
+                                <h3 className="text-xl font-bold text-gray-900">Calculation Details</h3>
+                                <p className="text-sm font-medium text-gray-600 mt-1">Invoice: <span className="font-bold text-gray-900">{job.invoice_no}</span></p>
+                            </div>
+                            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-full transition"><Icons.X /></button>
+                        </div>
+
+                        <div className="p-0 overflow-x-auto">
+                            <table className="w-full text-left border-collapse">
+                                <thead>
+                                    <tr className="bg-gray-50 text-sm uppercase text-gray-900 font-bold tracking-wide border-b border-gray-200">
+                                        <th className="p-4">Customer</th>
+                                        <th className="p-4">Excel Amt</th>
+                                        {hasApprovalStatus && <th className="p-4 text-blue-700">Approval Status</th>}
+                                        <th className="p-4">Invoice Amt</th>
+                                        <th className="p-4 w-64">Calculation</th>
+                                        <th className="p-4">Exemption</th>
+                                        <th className="p-4 text-center">Match</th>
+                                        <th className="p-4">Cert Status</th>
+                                        <th className="p-4 text-center">Status</th>
+                                        <th className="p-4 text-center">Manual Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100">
+                                    {resArr.map((r, i) => (
+                                        <tr key={i} className="hover:bg-gray-50 transition">
+                                            <td className="p-4 text-base font-bold text-gray-900">{r.customer}</td>
+                                            <td className="p-4 text-base font-semibold text-gray-800 font-mono">{r.excel_amount}</td>
+                                            {hasApprovalStatus && (
+                                                <td className="p-4 text-base font-bold text-blue-700 font-mono bg-blue-50/50">
+                                                    {r.approval_status_amount || <span className="text-gray-400 italic font-normal">N/A</span>}
+                                                </td>
+                                            )}
+                                            <td className="p-4 text-base font-semibold text-gray-800 font-mono">{r.invoice_amount}</td>
+                                            <td className="p-4 text-sm font-bold text-indigo-700 font-mono leading-relaxed bg-indigo-50/30 rounded">{r.calculation || 'N/A'}</td>
+                                            <td className="p-4 text-sm font-semibold text-gray-700 badge bg-gray-100 px-2 py-1 rounded inline-block">{r.exemption}</td>
+                                            <td className="p-4 text-center text-lg">{r.invoice_match ? '✅' : '❌'}</td>
+                                            <td className="p-4 text-xs">
+                                                <div className={`font-bold text-sm ${r.cert_status === 'VERIFIED' ? 'text-green-700' : 'text-orange-600'}`}>{r.cert_status}</div>
+                                                <div className="text-gray-500 font-medium text-xs mt-0.5">{r.cert_msg}</div>
+                                            </td>
+                                            <td className="p-4 text-center">
+                                                <span className={`px-3 py-1.5 rounded-md text-xs font-extrabold shadow-sm border ${r.status === 'APPROVED' ? 'bg-green-100 text-green-800 border-green-200' : 'bg-red-50 text-red-700 border-red-100'}`}>
+                                                    {r.status === 'REJECTED' ? 'NOT APPROVED' : r.status}
+                                                </span>
+                                            </td>
+                                            <td className="p-4 text-center">
+                                                <select className="px-3 py-1 text-xs border border-gray-200 rounded-md outline-none focus:border-brand-500 bg-white shadow-sm font-bold"
+                                                    value={r.manual_status_modal || 'Select'}
+                                                    onChange={(e) => onUpdateStatus('modal', i, e.target.value, job.id)}
+                                                    onClick={e => e.stopPropagation()}>
+                                                    <option value="Select">Select</option>
+                                                    <option value="Approved">Approved</option>
+                                                    <option value="Not Approved">Not Approved</option>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const Dashboard = ({ jobs, onShowDetails, onUpdateStatus }) => {
+            const [filter, setFilter] = useState('All Time');
+            const [fromDate, setFromDate] = useState('');
+            const [toDate, setToDate] = useState('');
+            const [client, setClient] = useState('All Clients');
+
+            // Filter Logic
+            const filteredJobs = jobs.filter(job => {
+                try {
+                    // Client Filter
+                    if (client !== 'All Clients' && job.customer_name !== client) return false;
+
+                    const jobDate = new Date(job.date);
+                    jobDate.setHours(0, 0, 0, 0);
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+
+                    // Date Range Filter (High Priority)
+                    if (fromDate) {
+                        const f = new Date(fromDate);
+                        if (jobDate < f) return false;
+                    }
+                    if (toDate) {
+                        const t = new Date(toDate);
+                        if (jobDate > t) return false;
+                    }
+
+                    // Quick Filter (Only applies if no custom range is set, or acts as additional filter? Let's use it as main filter if range not set)
+                    // Simplified: AND logic.
+                    if (filter === 'Today') {
+                        return jobDate.getTime() === today.getTime();
+                    }
+                    if (filter === 'Yesterday') {
+                        const yest = new Date(today);
+                        yest.setDate(yest.getDate() - 1);
+                        return jobDate.getTime() === yest.getTime();
+                    }
+                    if (filter === 'Last 7 Days') {
+                        const last7 = new Date(today);
+                        last7.setDate(last7.getDate() - 7);
+                        return jobDate >= last7 && jobDate <= today;
+                    }
+                    if (filter === 'This Month') {
+                        return jobDate.getMonth() === today.getMonth() && jobDate.getFullYear() === today.getFullYear();
+                    }
+
+                    return true;
+                } catch (e) { return true; }
+            });
+
+            return (
+                <div className="space-y-6 slide-in">
+                    {/* Header Title */}
+                    <h1 className="text-2xl font-bold text-brand-900">Dashboard Overview</h1>
+
+                    {/* Filters Bar */}
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                        <div>
+                            <label className="block text-xs font-bold text-gray-500 mb-1">Quick Filter</label>
+                            <select className="w-full p-2 text-sm border border-gray-300 rounded-lg outline-none focus:border-brand-500"
+                                value={filter} onChange={e => { setFilter(e.target.value); setFromDate(''); setToDate(''); }}>
+                                <option>All Time</option>
+                                <option>Today</option>
+                                <option>Yesterday</option>
+                                <option>Last 7 Days</option>
+                                <option>This Month</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label className="block text-xs font-bold text-gray-500 mb-1">From</label>
+                            <input type="date" className="w-full p-2 text-sm border border-gray-300 rounded-lg outline-none focus:border-brand-500"
+                                value={fromDate} onChange={e => { setFromDate(e.target.value); setFilter('Custom'); }} />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-bold text-gray-500 mb-1">To</label>
+                            <input type="date" className="w-full p-2 text-sm border border-gray-300 rounded-lg outline-none focus:border-brand-500"
+                                value={toDate} onChange={e => { setToDate(e.target.value); setFilter('Custom'); }} />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-bold text-gray-500 mb-1">Client</label>
+                            <select className="w-full p-2 text-sm border border-gray-300 rounded-lg outline-none focus:border-brand-500"
+                                value={client} onChange={e => setClient(e.target.value)}>
+                                <option>All Clients</option>
+                                {[...new Set(jobs.map(j => j.customer_name).filter(Boolean))].sort().map((c, i) => (
+                                    <option key={i} value={c}>{c}</option>
+                                ))}
+                            </select>
+                        </div>
+                    </div>
+
+                    {/* Table Card */}
+                    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                        <div className="p-6 border-b border-gray-100 flex justify-between items-center">
+                            <h3 className="font-bold text-gray-800">Recent Jobs ({filteredJobs.length})</h3>
+                        </div>
+                        <table className="w-full">
+                            <thead className="bg-gray-50/50 text-xs uppercase text-gray-400 font-semibold">
+                                <tr>
+                                    <th className="px-4 py-4 text-left w-12">#</th>
+                                    <th className="px-4 py-4 text-left">Customer</th>
+                                    <th className="px-4 py-4 text-left">Invoice No</th>
+                                    <th className="px-4 py-4 text-left">Date</th>
+                                    <th className="px-4 py-4 text-center">Status</th>
+                                    <th className="px-4 py-4 text-center">Manual Status</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-50">
+                                {filteredJobs.map((job, idx) => (
+                                    <tr key={job.id} className="hover:bg-gray-50/50 transition duration-150">
+                                        <td className="px-4 py-4 text-gray-400 text-sm font-mono">{idx + 1}</td>
+                                        <td className="px-4 py-4 font-semibold text-gray-800 max-w-[250px] truncate" title={job.customer_name}>
+                                            {job.customer_name}
+                                        </td>
+                                        <td className="px-4 py-4 text-sm text-gray-600 font-medium max-w-[200px]">
+                                            {job.invoice_no ? (
+                                                job.invoice_no.includes(',') || job.invoice_no.includes(';') ? (
+                                                    <div className="flex flex-col gap-1">
+                                                        {(job.invoice_no.includes(',') ? job.invoice_no.split(',') : job.invoice_no.split(';')).slice(0, 2).map((inv, i) => (
+                                                            <div key={i} className="truncate">{i + 1}. {inv.trim()}</div>
+                                                        ))}
+                                                        {(job.invoice_no.split(',').length > 2 || job.invoice_no.split(';').length > 2) && (
+                                                            <span className="text-xs text-gray-400">+{job.invoice_no.split(/[,;]/).length - 2} more</span>
+                                                        )}
+                                                    </div>
+                                                ) : (
+                                                    <div className="truncate" title={job.invoice_no}>{job.invoice_no}</div>
+                                                )
+                                            ) : '...'}
+                                        </td>
+                                        <td className="px-4 py-4 text-sm text-gray-500 whitespace-nowrap">{job.date}</td>
+                                        <td className="px-4 py-4 text-center">
+                                            <StatusBadge status={job.status} onClick={() => onShowDetails(job)} />
+                                        </td>
+                                        <td className="px-4 py-4 text-center">
+                                            <select className="px-3 py-1 text-xs border border-gray-200 rounded-md outline-none focus:border-brand-500 bg-white font-bold"
+                                                value={job.manual_status_dashboard || 'Select'}
+                                                onChange={(e) => onUpdateStatus('dashboard', job.id, e.target.value, job.id)}
+                                                onClick={e => e.stopPropagation()}>
+                                                <option value="Select">Select</option>
+                                                <option value="Approved">Approved</option>
+                                                <option value="Not Approved">Not Approved</option>
+                                            </select>
+                                        </td>
+                                    </tr>
+                                ))}
+                                {filteredJobs.length === 0 && (
+                                    <tr>
+                                        <td colSpan="5" className="px-6 py-12 text-center text-gray-400 italic">No matching jobs found.</td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            );
+        };
+
+        const CertificateManager = () => {
+            const [certs, setCerts] = useState({});
+            const [loading, setLoading] = useState(false);
+
+            useEffect(() => { fetchCerts(); }, []);
+
+            const fetchCerts = async () => {
+                const res = await fetch('/get_certificates');
+                const data = await res.json();
+                setCerts(data);
+            };
+
+            const handleDelete = async (name) => {
+                if (!confirm(`Delete certificate for ${name}?`)) return;
+                await fetch('/delete_certificate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name })
+                });
+                fetchCerts();
+            };
+
+            const handleUpload = async (e) => {
+                e.preventDefault();
+                setLoading(true);
+                const fd = new FormData(e.target);
+                await fetch('/upload_certificate', { method: 'POST', body: fd });
+                e.target.reset();
+                setLoading(false);
+                fetchCerts();
+                alert("Certificate Uploaded!");
+            };
+
+            return (
+                <div className="space-y-6 slide-in">
+                    <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+                        <h2 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                            <Icons.Upload /> Upload Exemption Certificate
+                        </h2>
+                        <form onSubmit={handleUpload} className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <input type="text" name="customer_name" placeholder="Customer Name (e.g. Wan Hai)" required
+                                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition" />
+                            <input type="date" name="expiry_date" required
+                                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition" />
+                            <div className="relative">
+                                <input type="file" name="certificate_file" required className="w-full text-sm text-gray-500 file:mr-4 file:py-3 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 transition" />
+                            </div>
+                            <button type="submit" disabled={loading}
+                                className="md:col-span-3 bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 px-6 rounded-xl transition shadow-lg shadow-brand-500/30 flex justify-center">
+                                {loading ? 'Uploading...' : 'Add Certificate'}
+                            </button>
+                        </form>
+                    </div>
+
+                    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                        <div className="p-6 border-b border-gray-100">
+                            <h3 className="font-bold text-gray-800">Active Certificates</h3>
+                        </div>
+                        <table className="w-full">
+                            <thead className="bg-gray-50/50 text-xs uppercase text-gray-400 font-semibold">
+                                <tr>
+                                    <th className="px-6 py-4 text-left">Customer Name</th>
+                                    <th className="px-6 py-4 text-left">Expiry Date</th>
+                                    <th className="px-6 py-4 text-center">Status</th>
+                                    <th className="px-6 py-4 text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-50">
+                                {Object.entries(certs).map(([name, data]) => (
+                                    <tr key={name} className="hover:bg-gray-50/50">
+                                        <td className="px-6 py-4 font-semibold text-gray-800">{name}</td>
+                                        <td className="px-6 py-4 text-sm text-gray-500 font-mono">{data.expiry_date}</td>
+                                        <td className="px-6 py-4 text-center">
+                                            <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 rounded-lg text-xs font-bold">
+                                                Active
+                                            </span>
+                                        </td>
+                                        <td className="px-6 py-4 text-center">
+                                            <button onClick={() => handleDelete(name)} className="text-red-500 hover:text-red-700 hover:bg-red-50 p-2 rounded-lg transition">
+                                                <Icons.Trash />
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            );
+        };
+
+        const Login = ({ onLogin }) => {
+            const [username, setUsername] = useState('');
+            const [password, setPassword] = useState('');
+            const [error, setError] = useState('');
+            const [loading, setLoading] = useState(false);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setLoading(true);
+                setError('');
+                try {
+                    const res = await fetch('/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, password })
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        onLogin(data.user);
+                    } else {
+                        setError(data.reason || 'Login failed');
+                    }
+                } catch (err) {
+                    setError('Network error');
+                }
+                setLoading(false);
+            };
+
+            return (
+                <div className="min-h-screen flex items-center justify-center bg-gray-50">
+                    <div className="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden slide-in">
+                        <div className="bg-brand-900 p-8 text-center">
+                            <div className="w-12 h-12 bg-brand-500 rounded-xl flex items-center justify-center text-white text-xl font-bold mx-auto mb-4 shadow-lg shadow-brand-500/50">4S</div>
+                            <h2 className="text-2xl font-bold text-white">Welcome Back</h2>
+                            <p className="text-brand-200 text-sm mt-1">Sign in to access 4S Accounts</p>
+                        </div>
+
+                        <form onSubmit={handleSubmit} className="p-8 space-y-6">
+                            {error && <div className="p-3 bg-red-50 text-red-600 text-sm rounded-lg text-center font-medium">{error}</div>}
+
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                                <input type="text" value={username} onChange={e => setUsername(e.target.value)} required
+                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition bg-gray-50 focus:bg-white" />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                                <input type="password" value={password} onChange={e => setPassword(e.target.value)} required
+                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition bg-gray-50 focus:bg-white" />
+                            </div>
+
+                            <button type="submit" disabled={loading}
+                                className="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-brand-500/30">
+                                {loading ? 'Signing In...' : 'Sign In'}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [isAuthenticated, setIsAuthenticated] = useState(false);
+            const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+            const [view, setView] = useState('dashboard');
+            const [jobs, setJobs] = useState([]);
+            const [selectedJob, setSelectedJob] = useState(null);
+
+            useEffect(() => {
+                checkAuth();
+            }, []);
+
+            const checkAuth = async () => {
+                try {
+                    const res = await fetch('/check_auth');
+                    const data = await res.json();
+                    if (data.authenticated) setIsAuthenticated(true);
+                } catch (e) {
+                    console.error("Auth check failed", e);
+                }
+                setIsLoadingAuth(false);
+            };
+
+            useEffect(() => {
+                if (isAuthenticated) {
+                    fetchJobs();
+                    const interval = setInterval(fetchJobs, 10000);
+                    return () => clearInterval(interval);
+                }
+            }, [isAuthenticated]);
+
+            const fetchJobs = async () => {
+                try {
+                    const res = await fetch('/api/jobs');
+                    // Check if redirect to login happened (session expired)
+                    if (res.redirected) {
+                        setIsAuthenticated(false);
+                        return;
+                    }
+                    const data = await res.json();
+                    setJobs(data);
+
+                    // If modal is open, update the selectedJob reference to match new data (with merged manual statuses)
+                    if (selectedJob) {
+                        const updated = data.find(j => j.id === selectedJob.id);
+                        if (updated) setSelectedJob(updated);
+                    }
+                } catch (e) {
+                    console.error("Fetch error", e);
+                }
+            };
+
+            const handleStatusUpdate = async (type, id, status, jobId = null) => {
+                try {
+                    const res = await fetch('/api/update_manual_status', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ type, id, status, job_id: jobId })
+                    });
+                    if (res.ok) fetchJobs(); // Refresh to show persisted data
+                } catch (e) {
+                    console.error("Update failed", e);
+                }
+            };
+
+            const handleLogin = (user) => {
+                setIsAuthenticated(true);
+            };
+
+            const handleLogout = async () => {
+                await fetch('/logout', { method: 'POST' });
+                setIsAuthenticated(false);
+            };
+
+            if (isLoadingAuth) return <div className="min-h-screen flex items-center justify-center text-brand-600"><Icons.Bolt /> Loading...</div>;
+
+            if (!isAuthenticated) return <Login onLogin={handleLogin} />;
+
+            return (
+                <div className="flex h-screen bg-brand-50/50 font-sans text-gray-900 slide-in">
+
+                    {/* SIDEBAR */}
+                    <div className="w-72 bg-brand-900 text-white flex flex-col p-6 shadow-2xl relative z-20">
+                        <div className="text-2xl font-bold tracking-tight mb-10 flex items-center gap-2">
+                            <div className="w-8 h-8 bg-brand-500 rounded-lg flex items-center justify-center text-white shadow-lg shadow-brand-500/50">4S</div>
+                            Accounts
+                        </div>
+
+                        <nav className="space-y-2">
+                            <button onClick={() => setView('dashboard')}
+                                className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-xl font-medium transition duration-200 ${view === 'dashboard' ? 'bg-brand-800 text-white shadow-lg shadow-brand-900/50' : 'text-brand-100 hover:bg-brand-800/50'}`}>
+                                <Icons.Dashboard /> Dashboard
+                            </button>
+                            <button onClick={() => setView('customers')}
+                                className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-xl font-medium transition duration-200 ${view === 'customers' ? 'bg-brand-800 text-white shadow-lg shadow-brand-900/50' : 'text-brand-100 hover:bg-brand-800/50'}`}>
+                                <Icons.Customers /> Customers
+                            </button>
+                        </nav>
+
+                        <div className="mt-auto pt-6 border-t border-brand-800 space-y-4">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-full bg-brand-500 flex items-center justify-center font-bold text-lg shadow-lg shadow-brand-500/40">4</div>
+                                <div>
+                                    <div className="font-bold text-sm">4saccounts</div>
+                                    <div className="text-xs text-brand-300">4saccounts@.com</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* MAIN CONTENT */}
+                    <div className="flex-1 overflow-y-auto">
+                        <header className="h-20 bg-white/80 backdrop-blur border-b border-gray-200 flex items-center justify-between px-8 sticky top-0 z-10 transition-shadow shadow-sm">
+                            <h2 className="text-lg font-bold text-gray-700">
+                                {view === 'dashboard' ? 'Dashboard Overview' : 'Customer Management'}
+                            </h2>
+                            <button onClick={handleLogout} className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-white bg-brand-900 hover:bg-brand-800 rounded-xl transition shadow-lg shadow-brand-900/20">
+                                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                </svg>
+                                Sign Out
+                            </button>
+                        </header>
+
+                        <main className="p-6 w-full mx-auto">
+                            {view === 'dashboard' ? <Dashboard jobs={jobs} onShowDetails={setSelectedJob} onUpdateStatus={handleStatusUpdate} /> : <CertificateManager />}
+                        </main>
+                    </div>
+
+                    {/* MODAL */}
+                    {selectedJob && <Modal job={selectedJob} onClose={() => setSelectedJob(null)} onUpdateStatus={handleStatusUpdate} />}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>

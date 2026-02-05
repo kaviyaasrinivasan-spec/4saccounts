@@ -1,0 +1,49 @@
+--- Processing Docket 2604.pdf ---
+  Page 1: [No digital text found]
+  Page 2: [No digital text found]
+
+==============================
+--- Processing docket 2677.pdf ---
+  Page 1: [No digital text found]
+  Page 2: [No digital text found]
+
+==============================
+--- Processing docket front page_2545.pdf ---
+  Page 1: [No digital text found]
+  Page 2: [No digital text found]
+
+==============================
+--- Processing Invoice_SZCNN25173454_3012026101252.pdf ---
+  Page 1 Text Snippet:
+unit or SEZ Developer for Authorised operations under Letter of Undertaking Without Payment Of Integrated Goods and Service Tax ( IGST ),
+LUT No: AD3303251943824 Dated: 28/03/2025
+Bank Details:
+Name : CTL LOGISTICS (INDIA) PRIVATE LIMITED
+Bank Name : DBS BANK INDIA LIMITED
+Add : VASHI
+NAVI MUMBAI
+400703
+A/C No. : 8868210000013235 IFSC Code: DBSS0IN0868
+PAN NO : AAHCC3594R
+PREPARED BY :
+(docsimp5_che)
+This is a computer generated invoice requiring no signature.
+Terms & Conditions:-
+1) Payment will be accepted by way of A/c payee Demand draft/Pay Order/NEFT/RTGS only. No Cash payment will be accepted.
+2) The payments to be made in favour of CTL LOGISTICS (INDIA) PRIVATE LIMITED
+3) Interest would be charged @24% P.A on delayed payment.
+4) Any dispute subject to NAVI MUMBAI Jurisdiction only.
+5) As per Company Policy, Cheque Bounce Charges @ Rs. 2500/per transaction along with GST will be applicable and Management reserves the right to withdraw the credit facility in case of
+Cheque Bounce.
+  [NO MATCH] Could not find strict keyword.
+  Page 2 Text Snippet:
+Note : Late DO Charges
+1. First 15 days From date of Arrival = Free
+2. After 16 days to 30th days = Rs 1500/bl + GST
+3. 31st day to 45th days = Rs 2500/bl + GST
+4. 45th day to 60th days = Rs 4000/bl + GST
+5. Above 60th days = Rs 6000/bl + GST
+Regd. Office : CTL LOGISTICS (INDIA) PRIVATE LIMITED - 9TH FLOOR, C-WING,BSEL TECH PARK,SECTOR 30A,VASHI,NAVI MUMBAI 400705, INDIA
+  [NO MATCH] Could not find strict keyword.
+
+==============================
